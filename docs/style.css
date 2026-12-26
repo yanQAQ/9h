@@ -43,8 +43,11 @@ nav [aria-current]::after { content:'';position:absolute;inset:auto 0 0;height:3
 .hero { position:relative;isolation:isolate;background:#020704;overflow:hidden;touch-action:pan-y pinch-zoom }
 .scenery,.scenery::after,.cover { position:absolute;inset:0 }
 .scenery { z-index:-1 }
-.cover { height:100%;width:100%;object-fit:cover;object-position:50% 49%;opacity:0;transition:opacity .48s }
+.cover { object-position:50% 49%;opacity:0;transition:opacity .48s }
+.cover>* { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:inherit }
 .cover.current { opacity:1 }
+video { opacity:0;pointer-events:none }
+video.playing { opacity:1;transition:opacity .2s }
 .scenery::after { content:'';background:linear-gradient(90deg,#030708b3 0%,#03060870 23%,#02060800 55%),linear-gradient(0deg,var(--bg) 0%,#070a0b82 9%,transparent 30%) }
 .showcase { position:relative;height:clamp(490px,39vw,780px);display:flex;align-items:center;padding-bottom:3.5% }
 .feature { position:relative }
@@ -66,10 +69,16 @@ h1 { position:relative;font:900 clamp(4.4rem,7.1vw,9rem)/1.17 var(--title);trans
 .cta:hover { transform:translateY(-2px);filter:brightness(1.1) }
 .cta:focus-visible { box-shadow:inset 0 0 0 3px white }
 .cta.secondary:hover { background:white }
-.carousel { gap:12px;position:absolute;bottom:clamp(30px,3vw,65px);left:0 }
+.carousel { gap:12px;position:absolute;bottom:clamp(30px,3vw,65px);left:0;right:0 }
+.carousel button { flex:none;white-space:nowrap }
 .round { display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #dae9e659;background:#0b100e4d;border-radius:50%;transition:background .2s,border-color .2s,color .2s }
 .round .icon { width:19px;height:19px;stroke-width:2 }
 .round:hover { background:#141e1a;border-color:var(--accent);color:var(--accent) }
+.motion:not(.round) { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid #dae9e659;border-radius:24px;font-size:.875rem;font-weight:550;background:#080d0dcc;margin-left:auto;transition:border-color .2s }
+.motion[aria-pressed=true] .icon { color:var(--accent) }
+.motion:not(.round) .icon { width:16px;height:16px }
+.motion:not(.round):hover { border-color:var(--accent) }
+.dialog-header .motion { margin-right:14px }
 .counter { gap:14px;margin-left:12px;color:#909996;font:600 1rem/1 Rajdhani,sans-serif;letter-spacing:.06em }
 .counter b { font-size:1.32rem;font-weight:600;color:var(--accent) }
 .track { display:block;width:clamp(105px,9vw,180px);height:2px;background:#ffffff38 }
@@ -89,7 +98,7 @@ h2 { font:900 clamp(1.55rem,2.04vw,2.2rem)/1.35 var(--title);letter-spacing:.03e
 .card { text-align:left;border-radius:12px;transition:transform .25s }
 .card:hover { transform:translateY(-4px) }
 .screen { display:block;aspect-ratio:854/480;position:relative;overflow:hidden;background:#010303;container-type:inline-size }
-.screen img,.screen .hud { position:absolute;width:100%;height:100%;inset:0;object-fit:cover;pointer-events:none }
+.screen img,.screen video,.screen .hud { position:absolute;width:100%;height:100%;inset:0;object-fit:cover;pointer-events:none }
 .card .screen { border-radius:12px }
 .card .screen::after { content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff22;transition:border-color .2s }
 .card:hover .screen::after,.card:focus-visible .screen::after { border-color:var(--accent) }
@@ -117,16 +126,20 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
 .preview-controls { margin-top:18px }
 .steps { gap:10px }
 .preview-controls .modes { margin-right:50px }
-.details { padding-top:15px;border-top:1px solid var(--edge);margin-top:18px;gap:12px }
+.details { padding-top:15px;border-top:1px solid var(--edge);margin-top:18px;gap:12px;flex-wrap:wrap }
 .details p { color:var(--muted);font-size:.91rem }
+.downloads { display:flex;gap:20px;align-items:center }
 .download { gap:6px;color:var(--accent);font-weight:550;font-size:.93rem;flex:none }
+#save-background { color:#e4e9e7 }
 .download:hover { text-decoration:underline }
 .stage:fullscreen,.stage.expanded { display:grid;place-items:center;background:#000;border-radius:0 }
 .stage.expanded { position:fixed;inset:0;z-index:50 }
 .stage:fullscreen .screen,.stage.expanded .screen { width:min(100vw,177.9167dvh) }
 .stage:fullscreen .screen.art,.stage.expanded .screen.art { width:min(100vw,234.5dvh) }
-.exit-screen { position:absolute;right:16px;top:16px;background:#000c;display:none }
-.stage:fullscreen .exit-screen,.stage.expanded .exit-screen { display:grid }
+.screen-tools { position:absolute;right:16px;top:16px;gap:10px;display:none;transition:opacity .2s }
+.screen-tools .round { background:#000c }
+.stage:fullscreen .screen-tools,.stage.expanded .screen-tools { display:flex }
+.stage.idle .screen-tools:not(:has(:focus-visible)) { opacity:0;pointer-events:none }
 #about { width:min(490px,calc(100vw - 28px)) }
 #about p { margin:16px 0;line-height:1.8;color:#e2e6e5 }
 #about .note { font-size:.91rem;color:var(--muted) }
@@ -179,6 +192,8 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
   .cta { font-size:.95rem;width:141px;height:45px }
   .carousel { bottom:20px;gap:10px }
   .round { width:37px;height:37px }
+  .motion:not(.round) { min-height:36px;gap:5px;font-size:.8rem;padding:0 10px }
+  .dialog-header .motion { margin-right:10px }
   .counter { margin-left:6px;gap:11px }
   .collection { padding-top:32px }
   .section-heading { gap:10px }
@@ -198,8 +213,10 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
   .preview-controls { margin-block:14px }
   .preview-controls .modes { margin-right:0 }
   .preview-controls .modes button { min-width:46px;padding-inline:6px }
-  .details { padding-top:13px;align-items:start }
+  .details { padding-top:13px;align-items:start;gap:10px }
   .details p,.details a { font-size:.875rem }
+  .downloads { width:100%;justify-content:space-between;gap:6px }
+  .download { min-height:32px;gap:4px }
   .steps { gap:4px }
   footer { flex-wrap:wrap;gap:10px }
   footer p { order:3;width:100% }
@@ -212,8 +229,8 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
   .scenery::after { background:linear-gradient(0deg,var(--bg) 0%,rgba(8,10,11,.81) 16%,transparent 40%),linear-gradient(65deg,#040608c7,transparent 52%) }
   .cover { object-position:var(--mobile,66%) center }
   .carousel { width:100% }
-  .counter { flex:1 }
-  .track { flex:1 }
+  .counter { flex:1;min-width:0;margin-right:6px }
+  .track { flex:1;width:auto }
   .actions .cta { width:42%;max-width:172px }
   .feature { width:100% }
   .actions { gap:3.4% }
@@ -235,7 +252,9 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
   .cta { letter-spacing:0;gap:7px }
   .preview-controls .modes button { padding-inline:5px }
   .preview-controls .round { width:32px;height:32px }
-  .details { flex-wrap:wrap }
+  .carousel,.counter { gap:7px }
+  .counter { margin-inline:1px }
+  .details p,.details a { font-size:.78rem }
   .section-heading { gap:6px }
   h2 { font-size:1.25rem }
 }
@@ -246,14 +265,17 @@ dialog::backdrop { background:#010303db;backdrop-filter:blur(12px) }
   .dialog-header { margin:0 }
   #preview .dialog-header { position:absolute;right:14px;top:12px }
   #preview .dialog-header .section-heading { display:none }
+  #preview .dialog-header .motion { font-size:0;padding:0;gap:0;width:37px }
   .preview-controls { flex-direction:column;justify-content:center;gap:10px;margin:46px 0 0 }
   .preview-controls .modes { display:grid;grid-template-columns:1fr 1fr;margin:0 }
   .preview-controls .modes button { min-width:60px }
   #expand { position:absolute;top:12px;right:114px }
   .stage { align-self:center }
-  .details { grid-column:1/-1;margin:0;padding-top:8px }
+  .details { grid-column:1/-1;margin:0;padding-top:8px;align-items:center }
+  .downloads { width:auto }
+  .details p,.details a { font-size:.8rem }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important;animation:none!important;scroll-behavior:auto!important }
 }
-.card .art img { object-position:var(--focus) center }
+.card .art :is(img,video) { object-position:var(--focus) center }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#080b0b">
-  <meta name="description" content="YanQAQ 的九号电动车仪表主题作品集。走进机甲兔少女系列，欣赏六款配色的原画，切换行驶、驻车与充电仪表预览。">
+  <meta name="description" content="YanQAQ 的九号电动车仪表主题作品集。欣赏机甲兔少女系列的六款动态壁纸，切换行驶、驻车与充电预览，下载循环视频和仪表背景图。">
   <meta property="og:title" content="YanQAQ · 九号电动车仪表主题">
   <meta property="og:description" content="机甲兔少女系列 · 六款仪表主题与原画">
   <meta property="og:image" content="https://yanqaq.github.io/9h/themes/emerald.jpg">
@@ -28,6 +28,8 @@
     <symbol id="prev" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></symbol>
     <symbol id="save" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
   </svg>
   <header>
     <div class="wrap head">
@@ -44,7 +46,7 @@
   </header>
   <main>
     <section class="hero" id="home" aria-label="精选主题" aria-roledescription="轮播">
-      <div class="scenery" aria-hidden="true"><img class="cover current" src="./art/emerald.webp" alt="" fetchpriority="high"></div>
+      <div class="scenery" aria-hidden="true"><div class="cover current" data-wallpaper="./live/emerald.mp4"><img src="./art/emerald.webp" alt="" fetchpriority="high"></div></div>
       <div class="wrap showcase">
         <div class="feature">
           <div class="series"><i class="slashes" aria-hidden="true"></i>九号电动车仪表主题<span></span>机甲兔少女系列</div>
@@ -61,6 +63,7 @@
           <button class="round" data-shift="-1" aria-label="上一款主题"><svg class="icon"><use href="#prev"/></svg></button>
           <button class="round" data-shift="1" aria-label="下一款主题"><svg class="icon"><use href="#next"/></svg></button>
           <div class="counter"><b>01</b><span class="track"></span><span>06</span></div>
+          <button class="motion" aria-label="动态壁纸"><svg class="icon"><use/></svg>动态壁纸</button>
         </div>
       </div>
     </section>
@@ -88,9 +91,15 @@
     <div class="dialog-inner">
       <div class="dialog-header">
         <div class="section-heading"><i class="slashes" aria-hidden="true"></i><h2 id="work-name" aria-live="polite"></h2><span id="work-en" class="en"></span></div>
+        <button class="motion" aria-label="动态壁纸"><svg class="icon"><use/></svg>动态壁纸</button>
         <button class="round close" aria-label="关闭预览" autofocus><svg class="icon"><use href="#close"/></svg></button>
       </div>
-      <div class="stage" id="stage"></div>
+      <div class="stage" id="stage">
+        <div class="screen-tools">
+          <button class="motion round" aria-label="动态壁纸"><svg class="icon"><use/></svg></button>
+          <button class="exit-screen round" aria-label="退出全屏"><svg class="icon"><use href="#close"/></svg></button>
+        </div>
+      </div>
       <div class="preview-controls">
         <div class="steps">
           <button class="round" data-shift="-1" aria-label="上一款主题"><svg class="icon"><use href="#prev"/></svg></button>
@@ -106,7 +115,10 @@
       </div>
       <div class="details">
         <p id="hint"></p>
-        <a class="download" download><svg class="icon"><use href="#save"/></svg>保存背景图</a>
+        <div class="downloads">
+          <a class="download" id="save-wallpaper" download><svg class="icon"><use href="#save"/></svg>动态壁纸 MP4</a>
+          <a class="download" id="save-background" download><svg class="icon"><use href="#save"/></svg>仪表背景 JPG</a>
+        </div>
       </div>
     </div>
   </dialog>

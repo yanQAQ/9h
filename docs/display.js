@@ -10,6 +10,7 @@ export const themes = [
 
 export const artPath = theme => './art/' + theme.id + '.webp'
 export const backgroundPath = theme => './themes/' + theme.id + '.jpg'
+export const wallpaperPath = (theme, art) => './live/' + theme.id + (art ? '' : '-854x480') + '.mp4'
 
 const fixed = n => Number(n.toFixed(2))
 function point(radius, angle) {
@@ -96,7 +97,7 @@ function instrument(theme, mode) {
 export function screen(theme, mode) {
   const art = mode === 'art'
   const alt = art ? theme.description : theme.name + '仪表，' + ({ dash: '行驶 ' + theme.speed + ' km/h', park: '驻车', charge: '充电 86%' })[mode]
-  return `<span class="screen ${art ? 'art' : 'dash'}" role="img" aria-label="${alt}">
+  return `<span class="screen ${art ? 'art' : 'dash'}" data-wallpaper="${wallpaperPath(theme, art)}" role="img" aria-label="${alt}">
     <img alt="" src="${art ? artPath(theme) : backgroundPath(theme)}" draggable="false">
     ${art ? '' : instrument(theme, mode)}
   </span>`
